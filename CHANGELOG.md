@@ -1,3 +1,7 @@
+## 0.0.7
+
+- Added `PasswordVos`failure with empty.
+
 ## 0.0.6
 
 - Added and exported the `ButtonScaleWidget`, `CustomExpandableWidget`, and `SimpleBlockWidget` reusable widgets.
