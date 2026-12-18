@@ -11,6 +11,10 @@ class PasswordVos extends ValueObject<PasswordFailure, String> {
   const PasswordVos._(this.value);
 
   static Either<PasswordFailure, String> _validate(String input) {
+    if (input.isEmpty) {
+      return left(const PasswordFailure.empty());
+    }
+
     if (input.length < 8) {
       return left(const PasswordFailure.minLength());
     }
