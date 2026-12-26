@@ -5,27 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('PasswordVos Unit Tests', () {
     group('Valid Cases', () {
-      test(
-        'returns Right for passwords that meet all criteria',
-        () {
-          const validPasswords = [
-            'Password123!',
-            'A1b2c3d4#',
-            'SecurePass1\$',
-            'Secret123@Safe',
-          ];
+      test('returns Right for passwords that meet all criteria', () {
+        const validPasswords = [
+          'Password123!',
+          'A1b2c3d4#',
+          'SecurePass1\$',
+          'Secret123@Safe',
+        ];
 
-          for (final pass in validPasswords) {
-            final result = PasswordVos(pass);
+        for (final pass in validPasswords) {
+          final result = PasswordVos(pass);
 
-            expect(result.value.isRight(), true, reason: 'Failed for: $pass');
-            result.value.map(
-              isLeft: (l) => fail('Should not return a failure for: $pass'),
-              isRight: (r) => expect(r, pass),
-            );
-          }
-        },
-      );
+          expect(result.value.isRight(), true, reason: 'Failed for: $pass');
+          result.value.map(
+            isLeft: (l) => fail('Should not return a failure for: $pass'),
+            isRight: (r) => expect(r, pass),
+          );
+        }
+      });
 
       test('trims leading and trailing whitespace', () {
         const input = '   Password123!   ';
@@ -40,8 +37,26 @@ void main() {
     });
 
     group('Failure Cases', () {
-      test('returns PasswordFailure.minLength if the password has fewer than 8 characters or is empty', () {
-        const shortPasswords = ['', '   ', 'Pass1!', 'A1b2c3!'];
+      test('returns PasswordFailure.empty if the password is empty or only whitespace', () {
+        const emptyPasswords = ['', '   '];
+
+        for (final pass in emptyPasswords) {
+          final result = PasswordVos(pass);
+
+          expect(
+            result.value.isLeft(),
+            true,
+            reason: 'Should fail because it is empty: "$pass"',
+          );
+          result.value.map(
+            isLeft: (l) => expect(l, isA<PasswordFailureEmpty>()),
+            isRight: (r) => fail('Should not be valid: "$pass"'),
+          );
+        }
+      });
+
+      test('returns PasswordFailure.minLength if the password has fewer than 8 characters', () {
+        const shortPasswords = ['Pass1!', 'A1b2c3!'];
 
         for (final pass in shortPasswords) {
           final result = PasswordVos(pass);
@@ -94,7 +109,8 @@ void main() {
         result.value.map(
           isLeft: (l) =>
               expect(l, isA<PasswordFailureIncludeSpecialCharacter>()),
-          isRight: (r) => fail('Should fail because a special character is missing'),
+          isRight: (r) =>
+              fail('Should fail because a special character is missing'),
         );
       });
 
