@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class SimpleBlockWidget extends StatelessWidget {
   const SimpleBlockWidget({
@@ -19,7 +19,7 @@ class SimpleBlockWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: backgroundColor ?? Colors.white,
+        color: backgroundColor ?? const Color(0xFFFFFFFF),
         borderRadius: borderRadius ?? BorderRadius.circular(24),
         border: border,
       ),
@@ -45,7 +45,9 @@ class SimpleBlockWidget extends StatelessWidget {
       border: Border.all(
         color:
             bordeColor ??
-            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12),
+            (DefaultTextStyle.of(context).style.color ??
+                    const Color(0xFF000000))
+                .withValues(alpha: 0.12),
       ),
       child: child,
     );
