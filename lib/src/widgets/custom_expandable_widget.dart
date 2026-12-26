@@ -80,17 +80,17 @@ class _CustomExpandableWidgetState extends State<CustomExpandableWidget>
     super.dispose();
   }
 
-  // void _toggleExpand() {
-  //   setState(() {
-  //     _isExpanded = !_isExpanded;
-  //   });
-  //   if (_isExpanded) {
-  //     _controller.forward();
-  //   } else {
-  //     _controller.reverse();
-  //   }
-  //   widget.onExpandChanged?.call(_isExpanded);
-  // }
+  void _toggleExpand() {
+    setState(() {
+      _isExpanded = !_isExpanded;
+    });
+    if (_isExpanded) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+    widget.onExpandChanged?.call(_isExpanded);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,52 +102,77 @@ class _CustomExpandableWidgetState extends State<CustomExpandableWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Material(
-          //   type: MaterialType.transparency,
-          //   child: ListTile(
-          //     contentPadding: widget.titlePadding,
-          //     title: widget.titleContent != null
-          //         ? widget.titleContent!
-          //         : Text(
-          //             widget.title ?? '',
-          //             style:
-          //                 widget.titleStyle ??
-          //                 const TextStyle(
-          //                   fontSize: 18,
-          //                   fontWeight: FontWeight.bold,
-          //                   height: 1.5,
-          //                 ),
-          //           ),
-          //     subtitle: widget.subtitle.isNotEmpty
-          //         ? Text(widget.subtitle)
-          //         : null,
-          //     trailing: RotationTransition(
-          //       turns: widget.turnInRight
-          //           ? Tween<double>(begin: 0.75, end: 1).animate(_animation)
-          //           : _animation.drive(Tween<double>(begin: 0.0, end: 0.5)),
-          //       child: const Icon(Icons.keyboard_arrow_down),
-          //     ),
-          //     onTap: _toggleExpand,
-          //   ),
-          // ),
-          // (widget.collapsedContent != null)
-          //     ? widget.collapsedContentWithTap
-          //           ? InkWell(
-          //               onTap: _toggleExpand,
-          //               child: Padding(
-          //                 padding:
-          //                     widget.contentPadding ??
-          //                     const EdgeInsets.symmetric(horizontal: 16.0),
-          //                 child: widget.collapsedContent!,
-          //               ),
-          //             )
-          //           : Padding(
-          //               padding:
-          //                   widget.contentPadding ??
-          //                   const EdgeInsets.symmetric(horizontal: 16.0),
-          //               child: widget.collapsedContent!,
-          //             )
-          //     : const SizedBox.shrink(),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggleExpand,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding:
+                    widget.titlePadding ??
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          widget.titleContent ??
+                              Text(
+                                widget.title ?? '',
+                                style:
+                                    widget.titleStyle ??
+                                    const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1.5,
+                                    ),
+                              ),
+                          if (widget.subtitle.isNotEmpty) Text(widget.subtitle),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    RotationTransition(
+                      turns: widget.turnInRight
+                          ? Tween<double>(
+                              begin: 0.75,
+                              end: 1,
+                            ).animate(_animation)
+                          : _animation.drive(
+                              Tween<double>(begin: 0.0, end: 0.5),
+                            ),
+                      child: _ChevronDown(
+                        color:
+                            IconTheme.of(context).color ??
+                            DefaultTextStyle.of(context).style.color ??
+                            const Color(0xFF000000),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          (widget.collapsedContent != null)
+              ? widget.collapsedContentWithTap
+                    ? GestureDetector(
+                        onTap: _toggleExpand,
+                        child: Padding(
+                          padding:
+                              widget.contentPadding ??
+                              const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: widget.collapsedContent!,
+                        ),
+                      )
+                    : Padding(
+                        padding:
+                            widget.contentPadding ??
+                            const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: widget.collapsedContent!,
+                      )
+              : const SizedBox.shrink(),
           SizeTransition(
             sizeFactor: _animation,
             child: ClipRect(
@@ -186,4 +211,45 @@ class _CustomExpandableWidgetState extends State<CustomExpandableWidget>
       ),
     );
   }
+}
+
+/// Chevron "keyboard_arrow_down" dibujado sin depender de Material Icons.
+class _ChevronDown extends StatelessWidget {
+  final Color color;
+
+  const _ChevronDown({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 24,
+      child: CustomPaint(painter: _ChevronPainter(color)),
+    );
+  }
+}
+
+class _ChevronPainter extends CustomPainter {
+  final Color color;
+
+  _ChevronPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.09
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path()
+      ..moveTo(size.width * 0.29, size.height * 0.38)
+      ..lineTo(size.width * 0.5, size.height * 0.59)
+      ..lineTo(size.width * 0.71, size.height * 0.38);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_ChevronPainter oldDelegate) => oldDelegate.color != color;
 }

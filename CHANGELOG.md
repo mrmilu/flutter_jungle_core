@@ -1,6 +1,7 @@
 ## 0.0.7
 
-- Added `PasswordVos`failure with empty.
+- Added `PasswordVos` failure with empty.
+- `CustomExpandableWidget` no longer depends on Material: replaced `ListTile` and `Icons.keyboard_arrow_down` with widgets-layer components and a custom-painted chevron.
 
 ## 0.0.6
 
